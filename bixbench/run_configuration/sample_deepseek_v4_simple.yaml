@@ -1,0 +1,51 @@
+run_name: "sample-deepseek-v4-simple"
+
+# DeepSeek-V4-flash fails with ReActAgent: it emits its native <｜｜DSML｜｜>
+# tool-call markup into the ReAct text field instead of following the
+# Thought/Action/Action-Input format, so the regex parser never extracts an
+# action (709 markup leaks, never finished).
+# Fix: use SimpleAgent, which uses NATIVE function-calling (ToolRequestMessage).
+# DeepSeek-V4's native tool calls are clean on every OpenRouter provider we
+# probed. Provider pinned to the cheapest clean one (GMICloud).
+agent:
+  agent_type: "SimpleAgent"
+  agent_kwargs:
+    llm_model:
+      name: "openrouter/deepseek/deepseek-v4-flash"
+      parallel_tool_calls: False
+      num_retries: 3
+      temperature: 1.0
+      request_timeout: 120
+      timeout: 120
+      extra_body:
+        provider:
+          order: ["GMICloud", "DeepInfra"]
+          allow_fallbacks: true
+    hide_old_env_states: True
+rollout:
+  max_steps: 12
+  batch_size: 1
+  rollout_type: "aviary"
+  skip_existing_trajectories: True
+
+notebook:
+  name: "notebook.ipynb"
+  language: "python"
+  use_docker: true
+
+capsule:
+  mode: "open"
+  include_refusal_option: true
+  system_prompt: "CAPSULE_SYSTEM_PROMPT_OPEN"
+  prompt_templates:
+    mcq: "MCQ_PROMPT_TEMPLATE"
+    open: "OPEN_PROMPT_TEMPLATE"
+    hypothesis: "HYPOTHESIS_PROMPT_TEMPLATE"
+  eval_mode: None
+  avoid_images: true
+
+paths:
+  workspace_dir: "data/workspace"
+  trajectories_dir: "data/trajectories"
+  data_folder: "data/capsules"
+  hf_repo_id: "futurehouse/bixbench"

@@ -1,0 +1,44 @@
+run_name: "sample-deepseek-pinned"
+
+agent:
+  agent_type: "ReActAgent"
+  agent_kwargs:
+    llm_model:
+      name: "openrouter/deepseek/deepseek-v4-flash"
+      num_retries: 3
+      temperature: 1.0
+      request_timeout: 120
+      timeout: 120
+      # OpenRouter routing: only use providers that support all sent params
+      # (incl. `tools`) — filters out the backend that leaks native tool markup.
+      extra_body:
+        provider:
+          require_parameters: true
+    hide_old_env_states: True
+rollout:
+  max_steps: 40
+  batch_size: 1
+  rollout_type: "aviary"
+  skip_existing_trajectories: True
+
+notebook:
+  name: "notebook.ipynb"
+  language: "python"
+  use_docker: true
+
+capsule:
+  mode: "open"
+  include_refusal_option: true
+  system_prompt: "CAPSULE_SYSTEM_PROMPT_OPEN"
+  prompt_templates:
+    mcq: "MCQ_PROMPT_TEMPLATE"
+    open: "OPEN_PROMPT_TEMPLATE"
+    hypothesis: "HYPOTHESIS_PROMPT_TEMPLATE"
+  eval_mode: None
+  avoid_images: true
+
+paths:
+  workspace_dir: "data/workspace"
+  trajectories_dir: "data/trajectories"
+  data_folder: "data/capsules"
+  hf_repo_id: "futurehouse/bixbench"

@@ -1,0 +1,55 @@
+run_name: "sample-qwen3-235b"
+
+agent:
+  agent_type: "ReActAgent"
+  agent_kwargs:
+    llm_model:
+      name: "openrouter/qwen/qwen3-235b-a22b-2507"  # Instruct variant (non-thinking); Thinking-2507 is a separate, ~15x pricier model
+      # NOTE: no `parallel_tool_calls: False` — DeepInfra (our pinned provider)
+      # doesn't support disabling parallel tool calls, so with allow_fallbacks
+      # false it 404s ("No endpoints found") the moment tools are sent. It was a
+      # red herring anyway (see DeepSeek notes). Pin + omit it = reproducible.
+      num_retries: 3
+      temperature: 1.0
+      request_timeout: 120
+      timeout: 120
+      # Pin the backend for reproducibility. Same model name is served by ~10
+      # providers that differ in tool support, quantization, and behavior:
+      #  - DeepInfra & Venice advertise tools=True but 404 on tool_choice=required
+      #  - Friendli loops and never converges; Novita (fp8) finishes but ~6x slower
+      #  - Alibaba answers after barely analyzing (2 cells)
+      # Together chosen (bake-off on bix-1-q1): finishes cleanly with real
+      # analysis (11 cells, 3 steps), full 262k context, cheap (~$0.003/Q), fast.
+      extra_body:
+        provider:
+          order: ["Together"]
+          allow_fallbacks: false
+    hide_old_env_states: True
+rollout:
+  max_steps: 40          # repo default (generate_trajectories.yaml); paper eval used 20
+  batch_size: 4          # repo default — 4 rollouts in parallel; metrics stay correctly
+                         # tagged via contextvars (each rollout = its own asyncio task)
+  rollout_type: "aviary"
+  skip_existing_trajectories: True
+
+notebook:
+  name: "notebook.ipynb"
+  language: "python"
+  use_docker: true
+
+capsule:
+  mode: "open"
+  include_refusal_option: true
+  system_prompt: "CAPSULE_SYSTEM_PROMPT_OPEN"
+  prompt_templates:
+    mcq: "MCQ_PROMPT_TEMPLATE"
+    open: "OPEN_PROMPT_TEMPLATE"
+    hypothesis: "HYPOTHESIS_PROMPT_TEMPLATE"
+  eval_mode: None
+  avoid_images: true
+
+paths:
+  workspace_dir: "data/workspace"
+  trajectories_dir: "data/trajectories"
+  data_folder: "data/capsules"
+  hf_repo_id: "futurehouse/bixbench"

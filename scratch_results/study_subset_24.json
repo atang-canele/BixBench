@@ -1,0 +1,36 @@
+{
+  "question_ids": [
+    "bix-1-q1",
+    "bix-1-q2",
+    "bix-10-q3",
+    "bix-13-q1",
+    "bix-13-q2",
+    "bix-13-q3",
+    "bix-13-q4",
+    "bix-13-q5",
+    "bix-10-q1",
+    "bix-10-q2",
+    "bix-10-q4",
+    "bix-10-q5",
+    "bix-10-q6",
+    "bix-10-q7",
+    "bix-14-q1",
+    "bix-14-q2",
+    "bix-11-q1",
+    "bix-11-q2",
+    "bix-11-q3",
+    "bix-11-q4",
+    "bix-11-q5",
+    "bix-11-q6",
+    "bix-12-q2",
+    "bix-12-q3"
+  ],
+  "capsules": [
+    "CapsuleFolder-1d54e4a7-8b0f-4224-bd31-efcfded0d46c.zip",
+    "CapsuleFolder-33b801bb-9b47-4a0a-9314-05325c82fde7.zip",
+    "CapsuleFolder-7718a922-ce2c-4e59-900b-84fe06050ce6.zip",
+    "CapsuleFolder-cd811ead-7887-4369-b175-05aff4223765.zip",
+    "CapsuleFolder-d38392ec-84b8-485d-ab02-b8788e6f1f43.zip",
+    "CapsuleFolder-fbe0e950-76f2-4eb7-a216-a2d377970922.zip"
+  ]
+}

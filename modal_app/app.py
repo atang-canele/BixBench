@@ -105,7 +105,7 @@ def _run_one_impl(question_id: str, run_id: str, no_data: bool = False, model: s
                    debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
                    delm_max_turns: int = 6) -> str:
     sys.path.insert(0, "/root/app")
-    from harness import run_capsule, MODEL
+    from harness import MODEL
 
     model = model or MODEL
     out_dir = Path("/results") / run_id / _model_folder(model)
@@ -125,34 +125,26 @@ def _run_one_impl(question_id: str, run_id: str, no_data: bool = False, model: s
     # timeout (12000s) so a late long turn + gate + aggregator can't be killed mid-run.
     if topo in ("delm", "t7") and not no_data:
         extra = {**extra, "max_timeout": 3600.0}
-    if topo in ("single", "t0") and not aggregate:
-        # Bit-for-bit the locked single-agent baseline path (run_capsule + opencode.json).
-        # select the OpenCode config (default disables subagents; opencode_subagents_on.json
-        # is the controlled variant that leaves the built-in subagents enabled). Passed
-        # explicitly, not via os.environ, since concurrent capsules in this container
-        # (@modal.concurrent) run on separate threads sharing process-wide env.
-        path = run_capsule(
-            question_id, out_dir=out_dir, data_root=Path("/capsules"),
-            work_root=Path("/tmp/work"), model=model, run_name=_model_folder(model),
-            no_data=no_data, opencode_config=f"/root/app/{config_file}", **extra,
-        )
-    else:
-        # Topology/protocol cells (chain/loop/parallel, or single-with-aggregator) need the
-        # aggregator+critic agents, which live in opencode_multiagent.json — default to it
-        # unless a specific config was requested.
-        from topologies import run_topology
+    # ALL cells (incl. single/T0) go through run_topology so every run is instrumented
+    # identically — n_llm_calls, per-stage tokens, peak_rss, and the session/subagent guard.
+    # T0 -> t0_single with aggregate=False is a PURE single agent: one solver call, NO
+    # aggregator (that would be multi-agent machinery and would contaminate the baseline).
+    # The `build` solver in opencode_multiagent.json is bit-for-bit the same as opencode.json
+    # (same model, task tool off), so this is the identical solving to the old run_capsule
+    # path — just properly tracked instead of logging n_llm_calls=0.
+    from topologies import run_topology
 
-        cfg = f"/root/app/{config_file}" if config_file != "opencode.json" \
-            else "/root/app/opencode_multiagent.json"
-        path = run_topology(
-            topo, question_id, out_dir=out_dir, data_root=Path("/capsules"),
-            work_root=Path("/tmp/work"), model=model, run_name=_model_folder(model),
-            config=cfg, no_data=no_data, chain_n=chain_n, loop_r=loop_r,
-            parallel_k=parallel_k, aggregate=aggregate, protocol=protocol or None,
-            parallel_workers=parallel_workers, star_k=star_k, moa_n=moa_n,
-            moa_layers=moa_layers, debate_m=debate_m, debate_r=debate_r,
-            delm_k=delm_k, delm_max_turns=delm_max_turns, **extra,
-        )
+    cfg = f"/root/app/{config_file}" if config_file != "opencode.json" \
+        else "/root/app/opencode_multiagent.json"
+    path = run_topology(
+        topo, question_id, out_dir=out_dir, data_root=Path("/capsules"),
+        work_root=Path("/tmp/work"), model=model, run_name=_model_folder(model),
+        config=cfg, no_data=no_data, chain_n=chain_n, loop_r=loop_r,
+        parallel_k=parallel_k, aggregate=aggregate, protocol=protocol or None,
+        parallel_workers=parallel_workers, star_k=star_k, moa_n=moa_n,
+        moa_layers=moa_layers, debate_m=debate_m, debate_r=debate_r,
+        delm_k=delm_k, delm_max_turns=delm_max_turns, **extra,
+    )
     results_vol.commit()
     if not no_data:
         capsule_vol.commit()  # persist any newly-downloaded capsule for future containers/runs
