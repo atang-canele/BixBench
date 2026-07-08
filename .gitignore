@@ -52,3 +52,11 @@ MANIFEST
 *.spec
 
 data/
+
+# BixBench topology-study rig: results, logs, temp (not code)
+study_runs/
+tmp_incontainer_home/
+*.log
+*.pid
+scratch_results/*.html
+modal_app/__pycache__/

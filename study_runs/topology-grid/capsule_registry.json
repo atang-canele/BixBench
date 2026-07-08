@@ -1,0 +1,160 @@
+{
+  "heavy_needs_solo": [
+    "bix-36-q4",
+    "bix-5-q4",
+    "bix-43-q1",
+    "bix-31-q2",
+    "bix-43-q2",
+    "bix-24-q2",
+    "bix-5-q1",
+    "bix-43-q5",
+    "bix-53-q6",
+    "bix-31-q4",
+    "bix-31-q3",
+    "bix-31-q1",
+    "bix-24-q6",
+    "bix-1-q1",
+    "bix-49-q2",
+    "bix-43-q3",
+    "bix-53-q3",
+    "bix-49-q5",
+    "bix-49-q3",
+    "bix-3-q4",
+    "bix-43-q4",
+    "bix-3-q1",
+    "bix-1-q2",
+    "bix-3-q3",
+    "bix-53-q2",
+    "bix-49-q1",
+    "bix-35-q4",
+    "bix-24-q1",
+    "bix-13-q2",
+    "bix-13-q5",
+    "bix-49-q4",
+    "bix-53-q4",
+    "bix-13-q1",
+    "bix-53-q5",
+    "bix-9-q3",
+    "bix-13-q3",
+    "bix-3-q2",
+    "bix-13-q4",
+    "bix-12-q6",
+    "bix-12-q5",
+    "bix-52-q5",
+    "bix-45-q2",
+    "bix-45-q6",
+    "bix-4-q3",
+    "bix-30-q6",
+    "bix-55-q1",
+    "bix-45-q5",
+    "bix-35-q2",
+    "bix-22-q3",
+    "bix-6-q3",
+    "bix-35-q3",
+    "bix-6-q7",
+    "bix-45-q1"
+  ],
+  "died": {
+    "bix-6-q3": {
+      "died_in_cells": 4,
+      "peak_rss_mb": 6736,
+      "cause": "OOM/memory"
+    },
+    "bix-1-q1": {
+      "died_in_cells": 2,
+      "peak_rss_mb": 14216,
+      "cause": "OOM/memory"
+    },
+    "bix-1-q2": {
+      "died_in_cells": 2,
+      "peak_rss_mb": 12771,
+      "cause": "OOM/memory"
+    },
+    "bix-3-q5": {
+      "died_in_cells": 2,
+      "peak_rss_mb": 3282,
+      "cause": "slow/timeout"
+    },
+    "bix-6-q5": {
+      "died_in_cells": 2,
+      "peak_rss_mb": 2188,
+      "cause": "slow/timeout"
+    },
+    "bix-31-q1": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 14426,
+      "cause": "OOM/memory"
+    },
+    "bix-35-q4": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 12693,
+      "cause": "OOM/memory"
+    },
+    "bix-45-q5": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 8442,
+      "cause": "OOM/memory"
+    },
+    "bix-45-q1": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 6400,
+      "cause": "OOM/memory"
+    },
+    "bix-4-q2": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 4847,
+      "cause": "transient"
+    },
+    "bix-9-q5": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 3332,
+      "cause": "transient"
+    },
+    "bix-61-q3": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 2518,
+      "cause": "transient"
+    },
+    "bix-38-q2": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 2398,
+      "cause": "transient"
+    },
+    "bix-32-q4": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 2176,
+      "cause": "transient"
+    },
+    "bix-38-q1": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 2050,
+      "cause": "transient"
+    },
+    "bix-4-q1": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 2035,
+      "cause": "transient"
+    },
+    "bix-7-q1": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 1993,
+      "cause": "transient"
+    },
+    "bix-29-q3": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 1891,
+      "cause": "transient"
+    },
+    "bix-11-q5": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 1505,
+      "cause": "transient"
+    },
+    "bix-11-q4": {
+      "died_in_cells": 1,
+      "peak_rss_mb": 1445,
+      "cause": "transient"
+    }
+  },
+  "note": "Built from grid1 k=1. died=failed to commit in >=1 cell; heavy_needs_solo=peak RSS>=6GB (route --solo). Drop set (still dead after --solo retry) finalized separately."
+}

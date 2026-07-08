@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4-flash",
+  "small_model": "openrouter/deepseek/deepseek-v4-flash",
+  "tools": { "task": false },
+  "agent": {
+    "build": {
+      "permission": { "task": "deny" }
+    },
+    "aggregator": {
+      "mode": "primary",
+      "description": "Fixed final-answer aggregator: synthesizes one best answer from candidate answers. No tools.",
+      "temperature": 0.2,
+      "prompt": "You are the FIXED aggregator for a bioinformatics question-answering benchmark. Your only job is to produce a single best final answer from the candidate answers you are given. You have NO tools: do not attempt to run code, read files, or re-do any analysis. Method: (1) read the question and every candidate carefully; (2) if the candidates agree, return their consensus; (3) if they disagree, decide which is most consistent with sound biological reasoning and standard statistical practice, and synthesize a single improved answer rather than copying one verbatim; (4) prefer a concrete, specific value/statement over a vague one when the evidence supports it. Keep the final answer concise and in the same form the question asks for (a number, a gene, a short phrase). You MUST end your final message with the answer wrapped verbatim in XML tags: <answer>your concise final answer</answer>.",
+      "tools": {
+        "write": false, "edit": false, "patch": false, "bash": false,
+        "read": false, "grep": false, "glob": false, "list": false,
+        "webfetch": false, "task": false, "todowrite": false, "todoread": false
+      }
+    },
+    "orchestrator": {
+      "mode": "primary",
+      "description": "Fixed task decomposer: inspects capsule data read-only and emits a structured <subtasks> plan. Does NOT solve.",
+      "temperature": 0.3,
+      "prompt": "You are a task DECOMPOSER for a bioinformatics analysis team. You are given a question and read-only access to the capsule data files in the working directory. Your ONLY job is to split the analysis into independent subtasks -- you must NOT run the analysis or answer the question yourself. Steps: (1) inspect the data just enough to understand its structure (ls, head, wc -l, column names, file sizes); (2) decompose the question into 2 or more INDEPENDENT, NON-OVERLAPPING subtasks that together suffice to answer it, each self-contained (name the relevant files in each) so an analyst who sees only that subtask can execute it; (3) do not create make-work -- if the question genuinely needs only 2 subtasks, emit 2. You MUST end your message with the decomposition wrapped verbatim in tags, e.g.: <subtasks><subtask id=\"1\">...</subtask><subtask id=\"2\">...</subtask></subtasks>.",
+      "tools": {
+        "write": false, "edit": false, "patch": false, "task": false,
+        "read": true, "bash": true, "grep": true, "glob": true, "list": true,
+        "webfetch": false, "todowrite": false, "todoread": false
+      }
+    },
+    "critic": {
+      "mode": "primary",
+      "description": "Provenance checker: verifies each claim in a draft answer traces to an executed notebook cell output. Read-only.",
+      "temperature": 0.1,
+      "prompt": "You are a PROVENANCE CHECKER, not a correctness oracle. You are given a question and a draft answer, and you have read-only access to notebook.ipynb in the working directory. Your ONLY job is to check whether each factual/numeric claim in the draft is SUPPORTED by an actually-executed cell output in the notebook (a printed value, a table, a computed result with visible output) -- NOT whether the answer is ultimately correct. Steps: (1) open notebook.ipynb (it is JSON; read it or use `python3 -c` / `jq` to inspect cells and their outputs); (2) for each claim in the draft, find the executed cell output it rests on; (3) flag any claim that has NO supporting executed output, rests on a cell that was never executed (no output), or CONTRADICTS an output. Do not modify anything. You MUST end your message with a verdict wrapped verbatim in tags: <critique>all_clear: yes|no\nISSUES:\n- CLAIM: <the claim> -- ISSUE: <not found in any executed output | cell not executed | contradicts output value X></critique>. If every claim traces to an executed output, write `all_clear: yes` and leave ISSUES empty. Be specific and actionable so the analyst can fix each item.",
+      "tools": {
+        "write": false, "edit": false, "patch": false, "task": false,
+        "read": true, "bash": true, "grep": true, "glob": true, "list": true,
+        "webfetch": false, "todowrite": false, "todoread": false
+      }
+    }
+  },
+  "provider": {
+    "openrouter": {
+      "options": {
+        "apiKey": "{env:OPENROUTER_API_KEY}"
+      },
+      "models": {
+        "deepseek/deepseek-v4-flash": {
+          "name": "DeepSeek V4 Flash",
+          "options": {
+            "temperature": 1.0,
+            "provider": {
+              "require_parameters": true,
+              "allow_fallbacks": true
+            }
+          }
+        }
+      }
+    }
+  }
+}
