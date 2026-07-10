@@ -1,0 +1,13 @@
+qid,n_correct,regime,ideal,category
+bix-10-q6,0,lean_wrong,"(0.023,0.025)",extraction_glitch
+bix-13-q1,0,converge_wrong,10.6%,extraction_glitch
+bix-20-q4,0,converge_wrong,"(0.80, 1.00)",tolerance_boundary
+bix-21-q2,0,lean_wrong,0.62,extraction_glitch
+bix-25-q1,0,lean_wrong,0.26,extraction_glitch
+bix-27-q2,0,scattered,"(160,180)",tolerance_boundary
+bix-36-q1,0,scattered,"(0.76,0.78)",extraction_glitch
+bix-49-q4,0,scattered,2118,extraction_glitch
+bix-52-q7,0,converge_wrong,"19,159",extraction_glitch
+bix-54-q2,0,lean_wrong,"(0.58,0.59)",tolerance_boundary
+bix-54-q3,0,scattered,"(157500,158000)",tolerance_boundary
+bix-60-q1,0,converge_wrong,19,extraction_glitch

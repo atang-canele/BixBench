@@ -27,6 +27,15 @@ def main() -> None:
     p.add_argument("--run_id", default="local-smoke")
     p.add_argument("--max_timeout", type=float, default=1800.0)
     p.add_argument("--model", default=MODEL)
+    p.add_argument("--work_root", type=Path,
+                   default=Path.home() / ".bixbench" / "local-scratch",
+                   help="solver workdir root. Defaults OUTSIDE the repo on purpose: the "
+                        "solver's bash/read tools have no sandbox, so a work_root inside "
+                        "the repo puts every historical study_runs/*/grades.csv (plaintext "
+                        "ideal_answer for every question ever graded here) and every other "
+                        "model's data/workspace/ notebooks one `ls ..` away. This does not "
+                        "stop a determined escape — only real OS-level sandboxing does that "
+                        "— it just removes the nearby answer key.")
     p.add_argument("--no_data", action="store_true",
                    help="closed-book baseline: stage no data, answer from knowledge only")
     p.add_argument("--topology", default="single",
@@ -58,13 +67,13 @@ def main() -> None:
         if args.topology.strip().lower() in ("single", "t0") and not args.aggregate:
             path = run_capsule(
                 qid, out_dir=out_dir, data_root=REPO / "data" / "capsules",
-                work_root=REPO / "data" / "workspace", run_name=run_name,
+                work_root=args.work_root, run_name=run_name,
                 model=args.model, max_timeout=args.max_timeout, no_data=args.no_data,
             )
         else:
             path = run_topology(
                 args.topology, qid, out_dir=out_dir,
-                data_root=REPO / "data" / "capsules", work_root=REPO / "data" / "workspace",
+                data_root=REPO / "data" / "capsules", work_root=args.work_root,
                 run_name=run_name, model=args.model, no_data=args.no_data,
                 chain_n=args.chain_n, loop_r=args.loop_r, parallel_k=args.parallel_k,
                 parallel_workers=args.parallel_workers, aggregate=args.aggregate,

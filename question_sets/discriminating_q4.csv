@@ -1,0 +1,20 @@
+qid,n_correct,regime,ideal
+bix-6-q6,6,converge_correct,"(0,0.09)"
+bix-9-q5,5,converge_correct,Dentate gyrus (brain)
+bix-10-q2,1,scattered,"(0.74,0.77)"
+bix-11-q4,6,converge_correct,3556.0
+bix-11-q6,2,contested,0.0501
+bix-18-q4,4,converge_correct,"(0.031,0.032)"
+bix-20-q3,1,lean_wrong,"(0.80, 1.00)"
+bix-24-q1,6,converge_correct,Canonical glycolysis
+bix-32-q4,1,contested,"Biosynthesis of secondary metabolites, nitrogen cycle"
+bix-34-q5,5,converge_correct,1.95
+bix-34-q6,4,contested,0.91
+bix-35-q3,6,contested,1.8921
+bix-38-q3,3,converge_correct,5%
+bix-41-q3,6,converge_correct,"(0.42,0.43)"
+bix-45-q6,2,scattered,0.27
+bix-51-q5,4,contested,"(0.085,0.087)"
+bix-52-q2,1,contested,"(1.03E-07,1.23E-07)"
+bix-53-q5,6,converge_correct,0.1
+bix-55-q1,5,converge_correct,101

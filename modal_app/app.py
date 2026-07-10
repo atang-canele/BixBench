@@ -97,18 +97,30 @@ def _model_folder(model: str) -> str:
     return "sample-" + model.replace("/", "_").replace(":", "_")
 
 
-def _run_one_impl(question_id: str, run_id: str, no_data: bool = False, model: str = "",
-                   config_file: str = "opencode.json", topology: str = "single",
-                   chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
-                   aggregate: bool = False, protocol: str = "", parallel_workers: int = 1,
-                   star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
-                   debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
-                   delm_max_turns: int = 6) -> str:
+def _solve_impl(question_id: str, run_id: str, no_data: bool = False, model: str = "",
+                 config_file: str = "opencode.json", topology: str = "single",
+                 chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
+                 aggregate: bool = False, protocol: str = "", parallel_workers: int = 1,
+                 star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
+                 debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
+                 delm_max_turns: int = 6) -> dict:
+    """Runs the actual solve. Deliberately called ONLY from a function with no `/results`
+    mount (see the _solve_* / run_one_* split below): `/results` holds every past run_id's
+    trajectory json (each with `ideal_answer` in plaintext) plus any grades.csv ever
+    written, and the solver's bash/read/glob tools have no sandbox — a solver that goes
+    looking (confirmed happening in ~1.7% of grid1-t2 logs, 2026-07-08 audit) could read the
+    answer key for the very question it's supposed to be solving. Writes the trajectory to
+    LOCAL container disk (never a Volume) and returns its content over the Modal RPC
+    boundary; the caller — which DOES have `/results` mounted, and never itself runs
+    `opencode` — persists it. `/capsules` stays mounted here: it's raw per-capsule bio data
+    with no `ideal_answer` embedded, and dropping it would force a re-download+re-extract
+    of every capsule on every run.
+    """
     sys.path.insert(0, "/root/app")
     from harness import MODEL
 
     model = model or MODEL
-    out_dir = Path("/results") / run_id / _model_folder(model)
+    out_dir = Path("/local_results") / run_id / _model_folder(model)
     # closed-book has no analysis to do, so use tighter timeouts (a stuck no-data run is
     # just a hang; a productive one answers in a couple of minutes).
     extra = dict(stall_timeout=180.0, max_timeout=600.0) if no_data else {}
@@ -145,10 +157,31 @@ def _run_one_impl(question_id: str, run_id: str, no_data: bool = False, model: s
         moa_layers=moa_layers, debate_m=debate_m, debate_r=debate_r,
         delm_k=delm_k, delm_max_turns=delm_max_turns, **extra,
     )
-    results_vol.commit()
     if not no_data:
         capsule_vol.commit()  # persist any newly-downloaded capsule for future containers/runs
-    return f"{model} {question_id} [{topo}] -> {path.name}"
+    log_path = path.parent / f"{path.stem}.opencode.log"
+    return {
+        "run_name": _model_folder(model),
+        "question_id": question_id,
+        "json_name": path.name,
+        "trajectory_json": json.loads(path.read_text()),
+        "log_text": log_path.read_text() if log_path.exists() else "",
+        "model": model,
+        "topo": topo,
+    }
+
+
+def _persist(result: dict, run_id: str) -> str:
+    """Writes a solved trajectory (returned over the RPC boundary from a _solve_* call) to
+    `/results`. Runs in a function that has `/results` mounted but never runs `opencode` —
+    the answer-key archive and the untrusted agent execution never share a container."""
+    out_dir = Path("/results") / run_id / result["run_name"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / result["json_name"]).write_text(json.dumps(result["trajectory_json"], indent=2))
+    if result["log_text"]:
+        (out_dir / f"{Path(result['json_name']).stem}.opencode.log").write_text(result["log_text"])
+    results_vol.commit()
+    return f"{result['model']} {result['question_id']} [{result['topo']}] -> {result['json_name']}"
 
 
 # Two tiers sharing the same implementation. Packed: most capsules (~1-2.5GB) pack 4-to-a-
@@ -156,10 +189,20 @@ def _run_one_impl(question_id: str, run_id: str, no_data: bool = False, model: s
 # get their own dedicated container — no @modal.concurrent means Modal defaults to exactly
 # 1 input per container, i.e. the original pre-packing behavior, sized for the observed
 # max (13.6GB) with headroom rather than reusing the full packed-tier ceiling.
-_COMMON_FUNCTION_KWARGS = dict(
+#
+# 2026-07-09 SPLIT (answer-key leak fix): each tier used to be ONE function with BOTH
+# `/results` and `/capsules` mounted, running `opencode` directly — so the solver's own
+# bash/read tools shared a container with the entire historical results archive. Now each
+# tier is TWO functions: a `_solve_*` (no `/results`, runs `opencode`) and a thin
+# `run_one*` wrapper (`/results` only, never runs `opencode`) that calls it via `.remote()`
+# and persists what comes back. `.remote()` from inside a `spawn()`ed function is still a
+# server-side call — this preserves the "survives local disconnect" property `main()`
+# relies on. `run_one`/`run_one_heavy`/`run_one_topo` keep their exact names/signatures so
+# `main()`'s existing tier-routing logic below is untouched.
+_SOLVE_KWARGS = dict(
     image=image,
     secrets=[openrouter],
-    volumes={"/results": results_vol, "/capsules": capsule_vol},
+    volumes={"/capsules": capsule_vol},  # deliberately NO /results — see _solve_impl docstring
     # 7200s whole-capsule ceiling for ALL tiers (was 3600 on the packed tier). Multi-call
     # cells (chain=3, loop=3, debate up to 9 sequential solves) on a slow capsule were hitting
     # the 3600s wall and dying before committing — the biggest driver of n<205. run_one_topo
@@ -168,9 +211,12 @@ _COMMON_FUNCTION_KWARGS = dict(
     cpu=4.0,
     retries=1,
 )
+# The wrapper's own timeout must exceed its solve tier's (it blocks on .remote() for the
+# whole solve) — margin, not a hard requirement, since Modal doesn't need them to match.
+_PERSIST_KWARGS = dict(image=image, volumes={"/results": results_vol}, timeout=7260, retries=1)
 
 
-@app.function(memory=32768, **_COMMON_FUNCTION_KWARGS)
+@app.function(memory=32768, **_SOLVE_KWARGS)
 # target_inputs matters as much as max_inputs: without it, Modal's autoscaler targets
 # ~1 input/container whenever it has capacity to scale out, only bursting toward
 # max_inputs when container startup can't keep pace with a sudden spike. Confirmed on a
@@ -180,6 +226,19 @@ _COMMON_FUNCTION_KWARGS = dict(
 # time. Setting target_inputs=4 (matching max_inputs) tells the autoscaler to actually
 # aim for 4-per-container as steady state, not just as a rare overflow ceiling.
 @modal.concurrent(max_inputs=4, target_inputs=4)
+def _solve_packed(question_id: str, run_id: str, no_data: bool = False, model: str = "",
+                   config_file: str = "opencode.json", topology: str = "single",
+                   chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
+                   aggregate: bool = False, protocol: str = "", parallel_workers: int = 1,
+                   star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
+                   debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
+                   delm_max_turns: int = 6) -> dict:
+    return _solve_impl(question_id, run_id, no_data, model, config_file, topology,
+                        chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                        star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+
+
+@app.function(**_PERSIST_KWARGS)
 def run_one(question_id: str, run_id: str, no_data: bool = False, model: str = "",
             config_file: str = "opencode.json", topology: str = "single",
             chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
@@ -187,9 +246,10 @@ def run_one(question_id: str, run_id: str, no_data: bool = False, model: str = "
             star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
             debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
             delm_max_turns: int = 6) -> str:
-    return _run_one_impl(question_id, run_id, no_data, model, config_file, topology,
-                          chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
-                          star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    result = _solve_packed.remote(question_id, run_id, no_data, model, config_file, topology,
+                                   chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                                   star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    return _persist(result, run_id)
 
 
 # Real per-topology RSS census (grid1-*, 2026-07-07, ~1200 samples across T0/T1/T1c/T2):
@@ -198,7 +258,20 @@ def run_one(question_id: str, run_id: str, no_data: bool = False, model: str = "
 # capsule has been observed swinging from ~2GB to ~12GB across separate runs (agent
 # exploration path isn't deterministic) — thin margin given that variance. Bumped for
 # headroom, not because 20480 was observed failing.
-@app.function(memory=24576, **_COMMON_FUNCTION_KWARGS)
+@app.function(memory=24576, **_SOLVE_KWARGS)
+def _solve_heavy(question_id: str, run_id: str, no_data: bool = False, model: str = "",
+                  config_file: str = "opencode.json", topology: str = "single",
+                  chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
+                  aggregate: bool = False, protocol: str = "", parallel_workers: int = 1,
+                  star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
+                  debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
+                  delm_max_turns: int = 6) -> dict:
+    return _solve_impl(question_id, run_id, no_data, model, config_file, topology,
+                        chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                        star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+
+
+@app.function(**_PERSIST_KWARGS)
 def run_one_heavy(question_id: str, run_id: str, no_data: bool = False, model: str = "",
                    config_file: str = "opencode.json", topology: str = "single",
                    chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
@@ -206,9 +279,10 @@ def run_one_heavy(question_id: str, run_id: str, no_data: bool = False, model: s
                    star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
                    debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
                    delm_max_turns: int = 6) -> str:
-    return _run_one_impl(question_id, run_id, no_data, model, config_file, topology,
-                          chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
-                          star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    result = _solve_heavy.remote(question_id, run_id, no_data, model, config_file, topology,
+                                  chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                                  star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    return _persist(result, run_id)
 
 
 # Multi-solver topology cells (T3/T5/T6/T7, and T2 with intra-container threads) get a
@@ -217,7 +291,20 @@ def run_one_heavy(question_id: str, run_id: str, no_data: bool = False, model: s
 # need a longer function lifetime than 3600s (T7 budgets 5400s for its turn loop alone —
 # see topologies.T7_WALL_BUDGET_S). memory is a first guess: calibrate from smoke
 # peak_rss_mb per stage before any grid run.
-@app.function(memory=49152, **{**_COMMON_FUNCTION_KWARGS, "timeout": 12000})
+@app.function(memory=49152, **{**_SOLVE_KWARGS, "timeout": 12000})
+def _solve_topo(question_id: str, run_id: str, no_data: bool = False, model: str = "",
+                 config_file: str = "opencode.json", topology: str = "single",
+                 chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
+                 aggregate: bool = False, protocol: str = "", parallel_workers: int = 1,
+                 star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
+                 debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
+                 delm_max_turns: int = 6) -> dict:
+    return _solve_impl(question_id, run_id, no_data, model, config_file, topology,
+                        chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                        star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+
+
+@app.function(**{**_PERSIST_KWARGS, "timeout": 12060})
 def run_one_topo(question_id: str, run_id: str, no_data: bool = False, model: str = "",
                   config_file: str = "opencode.json", topology: str = "single",
                   chain_n: int = 3, loop_r: int = 2, parallel_k: int = 3,
@@ -225,9 +312,10 @@ def run_one_topo(question_id: str, run_id: str, no_data: bool = False, model: st
                   star_k: int = 3, moa_n: int = 3, moa_layers: int = 2,
                   debate_m: int = 3, debate_r: int = 2, delm_k: int = 3,
                   delm_max_turns: int = 6) -> str:
-    return _run_one_impl(question_id, run_id, no_data, model, config_file, topology,
-                          chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
-                          star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    result = _solve_topo.remote(question_id, run_id, no_data, model, config_file, topology,
+                                 chain_n, loop_r, parallel_k, aggregate, protocol, parallel_workers,
+                                 star_k, moa_n, moa_layers, debate_m, debate_r, delm_k, delm_max_turns)
+    return _persist(result, run_id)
 
 
 # Topologies that run multiple solvers per capsule — routed to run_one_topo.

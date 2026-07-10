@@ -1,0 +1,20 @@
+qid,n_correct,regime,ideal
+bix-5-q1,1,scattered,potassium ion transmembrane transport
+bix-6-q1,6,converge_correct,chronic round 2
+bix-8-q3,4,lean_correct,1.33
+bix-8-q5,5,converge_correct,p < 2.2e-16
+bix-10-q3,2,contested,1-50
+bix-11-q3,6,lean_correct,0.1126
+bix-19-q5,3,contested,337 samples
+bix-20-q2,1,lean_wrong,"(0.9, 1.0)"
+bix-22-q1,6,converge_correct,CD14
+bix-30-q3,5,converge_correct,0:0
+bix-30-q5,6,converge_correct,0
+bix-32-q2,1,lean_wrong,2
+bix-34-q3,2,scattered,3516.0
+bix-34-q4,4,contested,1.94
+bix-38-q5,6,converge_correct,94%
+bix-45-q5,1,contested,0.12
+bix-51-q1,5,converge_correct,"(0.38,0.40)"
+bix-51-q4,4,lean_correct,"(-0.085, -0.075)"
+bix-51-q8,6,converge_correct,"(-0.064,-0.084)"

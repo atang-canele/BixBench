@@ -1,0 +1,20 @@
+qid,n_correct,regime,ideal
+bix-2-q2,6,converge_correct,"(60,70)"
+bix-4-q3,1,scattered,19808
+bix-4-q4,2,scattered,0.30
+bix-6-q3,5,converge_correct,0
+bix-11-q2,6,converge_correct,35%
+bix-12-q6,5,converge_correct,6748.0
+bix-19-q2,3,converge_wrong,"(0.215,0.217)"
+bix-19-q4,6,converge_correct,"(1.065,1.067)"
+bix-20-q1,1,contested,"(0.80, 1.00)"
+bix-26-q4,1,scattered,5
+bix-26-q5,2,contested,3
+bix-29-q3,6,scattered,No significant interaction effect (OR≈1.0)
+bix-34-q1,4,contested,1.67
+bix-38-q1,5,converge_correct,2x larger in fungi
+bix-38-q2,6,lean_correct,0.55
+bix-43-q5,1,converge_wrong,TP53-mediated cell cycle regulation
+bix-45-q1,4,lean_correct,7.6968e-54
+bix-51-q3,6,converge_correct,"(0.0024,0.0026)"
+bix-56-q1,3,contested,13809

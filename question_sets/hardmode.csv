@@ -1,0 +1,87 @@
+qid,n_correct,regime,ideal,category
+bix-1-q1,0,scattered,0.0002,genuine_hard
+bix-1-q2,0,scattered,1.9E-05,genuine_hard
+bix-3-q1,0,converge_wrong,"(700,1000)",genuine_hard
+bix-3-q3,0,lean_wrong,"(700,800)",genuine_hard
+bix-3-q4,0,scattered,"(400,500)",genuine_hard
+bix-4-q2,0,converge_wrong,0.57,genuine_hard
+bix-4-q5,0,scattered,0.26,genuine_hard
+bix-4-q6,0,scattered,1.58,genuine_hard
+bix-4-q7,0,scattered,0.45,genuine_hard
+bix-5-q4,0,lean_wrong,Potassium ion transmembrane transport,genuine_hard
+bix-6-q4,0,scattered,"(0.001,0.09)",genuine_hard
+bix-6-q5,0,converge_wrong,25%,genuine_hard
+bix-6-q7,0,lean_wrong,cGMP effects,genuine_hard
+bix-7-q2,0,lean_wrong,"(40,60)",genuine_hard
+bix-8-q6,0,converge_wrong,680,genuine_hard
+bix-8-q7,0,converge_wrong,106,genuine_hard
+bix-9-q3,0,lean_wrong,No overlap between any groups,genuine_hard
+bix-9-q4,0,lean_wrong,9.92E-35,genuine_hard
+bix-10-q1,0,lean_wrong,"(1.50,1.54)",genuine_hard
+bix-10-q4,0,scattered,"(0.024,0.026)",genuine_hard
+bix-10-q5,0,scattered,"(0.43,0.45)",genuine_hard
+bix-10-q7,0,scattered,"(24,26)",genuine_hard
+bix-11-q5,0,converge_wrong,0.0,genuine_hard
+bix-12-q3,0,scattered,4.0,genuine_hard
+bix-13-q2,0,converge_wrong,166,genuine_hard
+bix-13-q3,0,lean_wrong,7,genuine_hard
+bix-13-q4,0,lean_wrong,8.1%,genuine_hard
+bix-13-q5,0,converge_wrong,397,genuine_hard
+bix-14-q1,0,lean_wrong,"(0.6 , 0.7)",genuine_hard
+bix-14-q2,0,lean_wrong,"(0.2, 0.3)",genuine_hard
+bix-14-q3,0,scattered,"4,550",genuine_hard
+bix-16-q1,0,converge_wrong,CDKN1A,genuine_hard
+bix-16-q3,0,converge_wrong,3,genuine_hard
+bix-20-q4,0,converge_wrong,"(0.80, 1.00)",tolerance_boundary
+bix-22-q3,0,lean_wrong,"(0.03,0.05)",genuine_hard
+bix-22-q4,0,converge_wrong,"(0.015,0.025)",genuine_hard
+bix-24-q6,0,converge_wrong,Cellular response to decreased oxygen levels,genuine_hard
+bix-25-q4,0,scattered,0.21,genuine_hard
+bix-27-q2,0,scattered,"(160,180)",tolerance_boundary
+bix-27-q4,0,lean_wrong,Aerobic respiration and respiratory electron transport,genuine_hard
+bix-27-q5,0,converge_wrong,"(88,89)",genuine_hard
+bix-28-q1,0,converge_wrong,5.107 x 10^-47,genuine_hard
+bix-28-q2,0,lean_wrong,-25.0,genuine_hard
+bix-28-q3,0,converge_wrong,-30.4551,genuine_hard
+bix-28-q4,0,scattered,4639.0,genuine_hard
+bix-28-q5,0,lean_wrong,-26.9,genuine_hard
+bix-28-q6,0,lean_wrong,5.2,genuine_hard
+bix-29-q1,0,lean_wrong,"(1.62,1.65)",genuine_hard
+bix-29-q2,0,scattered,33-36% increase,genuine_hard
+bix-30-q1,0,converge_wrong,28%,genuine_hard
+bix-30-q6,0,scattered,49,genuine_hard
+bix-31-q1,0,scattered,18.93,genuine_hard
+bix-31-q2,0,converge_wrong,"(-0.45, -0.35)",genuine_hard
+bix-31-q3,0,scattered,197,genuine_hard
+bix-31-q4,0,scattered,6.5E-01,genuine_hard
+bix-36-q4,0,lean_wrong,"(0.55,0.59)",genuine_hard
+bix-36-q5,0,lean_wrong,Normal,genuine_hard
+bix-38-q6,0,converge_wrong,2.178,genuine_hard
+bix-42-q1,0,converge_wrong,267,genuine_hard
+bix-43-q1,0,lean_wrong,Negative regulation of epithelial cell proliferation,genuine_hard
+bix-43-q2,0,lean_wrong,6.02,genuine_hard
+bix-43-q3,0,converge_wrong,677,genuine_hard
+bix-43-q4,0,converge_wrong,8/49,genuine_hard
+bix-49-q1,0,converge_wrong,4.80,genuine_hard
+bix-49-q2,0,scattered,7.04E-26,genuine_hard
+bix-49-q3,0,lean_wrong,1166,genuine_hard
+bix-49-q5,0,converge_wrong,3.83,genuine_hard
+bix-52-q1,0,converge_wrong,"(0.47,0.67)",genuine_hard
+bix-52-q3,0,scattered,"(48,50)",genuine_hard
+bix-52-q5,0,lean_wrong,"(0.9e-7,1.1e-7)",genuine_hard
+bix-53-q3,0,converge_wrong,22/64,genuine_hard
+bix-53-q6,0,scattered,Leishmaniasis,genuine_hard
+bix-54-q1,0,scattered,"(0.88,1.0)",genuine_hard
+bix-54-q2,0,lean_wrong,"(0.58,0.59)",tolerance_boundary
+bix-54-q3,0,scattered,"(157500,158000)",tolerance_boundary
+bix-54-q4,0,scattered,"(1.13e-10,1.13e-12)",genuine_hard
+bix-54-q5,0,scattered,"(0.90,0.99)",genuine_hard
+bix-54-q6,0,scattered,"(0.80,0.81)",genuine_hard
+bix-54-q7,0,scattered,"(184000,185000)",genuine_hard
+bix-57-q1,0,converge_wrong,4.8,genuine_hard
+bix-58-q1,0,converge_wrong,1014314,genuine_hard
+bix-61-q1,0,scattered,344895,genuine_hard
+bix-61-q3,0,scattered,101817,genuine_hard
+bix-61-q4,0,lean_wrong,3173,genuine_hard
+bix-61-q5,0,converge_wrong,2.68,genuine_hard
+bix-61-q6,0,converge_wrong,"The MDR strain accumulates mutations at a rate of 101,817 SNPs which is higher than the retail meat strain (94,440 SNPs).",genuine_hard

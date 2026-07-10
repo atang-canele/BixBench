@@ -1,0 +1,20 @@
+qid,n_correct,regime,ideal
+bix-3-q2,1,scattered,"(0.03,0.04)"
+bix-3-q5,2,converge_wrong,Final vs Baseline Blood
+bix-7-q3,6,contested,"(10000,20000)"
+bix-11-q1,5,contested,0.05
+bix-12-q2,3,lean_correct,3.5%
+bix-12-q4,1,lean_wrong,6948.0
+bix-18-q5,6,converge_correct,"(25,30)"
+bix-22-q2,1,converge_wrong,"(0.045,0.055)"
+bix-22-q6,2,contested,"(0.3,0.4)"
+bix-24-q2,6,lean_correct,Downregulation
+bix-29-q4,4,converge_wrong,No significant effect on severity (OR≈1.02)
+bix-35-q2,5,converge_correct,3661
+bix-36-q3,6,converge_correct,"(-0.25,0.25)"
+bix-39-q2,1,converge_wrong,2.5
+bix-41-q1,3,contested,6
+bix-41-q4,4,contested,4
+bix-47-q2,6,converge_correct,27.2
+bix-53-q4,4,contested,4.25E-04
+bix-61-q2,5,converge_correct,12.1283

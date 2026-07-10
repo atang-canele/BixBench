@@ -190,7 +190,21 @@ def _run_opencode(work_dir: Path, task: str, model: str, opencode_config: str | 
     `critic` defined in opencode_multiagent.json). Default (None) runs the built-in `build`
     solver — the same agent every prior single-agent run used.
     """
-    env = dict(os.environ)
+    # Only pass through what opencode/the underlying toolchain actually needs. Blindly
+    # inheriting the whole parent environment (the old `dict(os.environ)`) leaked the REAL
+    # launch-time location via PWD/OLDPWD (and locally, `uv run`'s VIRTUAL_ENV) straight into
+    # the solver's subprocess — even with `cwd=` below correctly set to the isolated workdir,
+    # a solver that reads its own env got a live pointer to the actual repo and used it
+    # (2026-07-09: a T2 replica `cd`'d to the real repo root and overwrote a tracked
+    # notebook.ipynb there). cwd= isolates where the process STARTS; this isolates what it
+    # can learn about where it REALLY is.
+    _ENV_ALLOWLIST = (
+        "PATH", "HOME", "LANG", "LC_ALL", "TERM",
+        "OPENROUTER_API_KEY",
+        "SSL_CERT_FILE", "SSL_CERT_DIR",
+        "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+    )
+    env = {k: v for k, v in os.environ.items() if k in _ENV_ALLOWLIST}
     env["OPENCODE_CONFIG"] = opencode_config or str(Path(__file__).parent / "opencode.json")
     # OpenCode keeps a single shared workspace/session SQLite DB under
     # $XDG_DATA_HOME/opencode/ (default ~/.local/share/opencode). Concurrent `opencode run`

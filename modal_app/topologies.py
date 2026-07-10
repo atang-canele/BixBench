@@ -37,6 +37,8 @@ GLOBAL INVARIANTS honored (implementation-reference doc):
 from __future__ import annotations
 
 import re
+import shutil
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -220,6 +222,38 @@ def _run_gate(board: Board, question: str, peer_dirs: dict[str, Path], model: st
             board.post_constraint(g.peer, f"UNSUPPORTED (failed provenance check):\n{g.text}")
 
 
+def _clean_container_root(work_root: Path, cap: dict[str, Any]) -> None:
+    """Defense-in-depth for the 2026-07-08 isolation leak (audited in
+    scratch_results/audit_isolation.py): a solver that `cd /tmp`s or otherwise touches an
+    absolute path instead of trusting its assigned relative cwd can strand its notebook or
+    the capsule's data files at a shared scratch root. On Modal `work_root` IS `/tmp/work/...`
+    so its parent already covers this; run_local.py instead sets `work_root` under the repo
+    (`data/workspace`), which shares nothing with where a model's hardcoded `cd /tmp`
+    actually lands — so ALSO always clean the real OS temp dir (`tempfile.gettempdir()`),
+    since "/tmp" is the absolute path a model reaches for regardless of what work_root the
+    harness configured. Nothing legitimate ever lives loose at either root, only nested
+    under `work_root` itself — so a LATER call sharing that root (sequential replicas/workers
+    under parallel_workers=1, or just the next capsule on a warm container/long-lived local
+    process) can silently find and adopt an earlier call's leftovers there instead of solving
+    independently. Only remove names that could plausibly BE that leak (the notebook + this
+    capsule's own data filenames); never a blanket wipe, since these roots can also host
+    JVM/opencode runtime files that aren't ours to touch.
+    """
+    stray_names = {"notebook.ipynb"}
+    local_dir = cap.get("local_dir")
+    if local_dir is not None and Path(local_dir).is_dir():
+        stray_names |= {p.name for p in Path(local_dir).iterdir()}
+    for root in {work_root.parent, Path(tempfile.gettempdir())}:
+        if not root.is_dir():
+            continue
+        for name in stray_names:
+            stray = root / name
+            if stray.is_file():
+                stray.unlink()
+            elif stray.is_dir():
+                shutil.rmtree(stray, ignore_errors=True)
+
+
 def _prepare(question_id: str, *, data_root: Path, work_root: Path, run_name: str,
              no_data: bool, language: str, avoid_images: bool,
              subdir: str | None = None) -> tuple[dict[str, Any], str, Path]:
@@ -230,6 +264,8 @@ def _prepare(question_id: str, *, data_root: Path, work_root: Path, run_name: st
     """
     system_prompt = build_system_prompt(language=language, avoid_images=avoid_images, no_data=no_data)
     cap = _load_dataset()[question_id] if no_data else resolve_capsule(question_id, data_root)
+    if not no_data:
+        _clean_container_root(work_root, cap)
     task = build_task_prompt(question=cap["question"], language=language, no_data=no_data)
     work_dir = (work_root / run_name / (subdir or question_id)).absolute()
     if no_data:

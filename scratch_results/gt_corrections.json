@@ -1,0 +1,14 @@
+{
+  "_readme": "Auditable ground-truth corrections for BixBench questions where the stored `ideal` is demonstrably wrong. Applied as an OVERLAY at analysis/dashboard build time; raw grades.csv files are left untouched as a record of the original grading. Each entry documents the original value, the corrected value, the grading tolerance used on re-grade, and the evidence.",
+  "corrections": {
+    "bix-4-q2": {
+      "original_ideal": "0.57",
+      "corrected_ideal": "0.54",
+      "true_value": 0.5396,
+      "regrade": {"mode": "numeric_relative", "target": 0.5396, "rel_tol": 0.02},
+      "reason": "Question asks for the MEDIAN DVMC of the 100 animal gene trees. The stored ideal 0.57 is the MEAN (0.5657 -> 0.57); the true median is 0.5396 (-> 0.54). Reproduced with PhyKIT 2.2.1 on capsule cd811ead scogs_animals.zip: 100 .clipkit.treefile, median=0.539600, mean=0.565708. Animal trees contain only animal taxa (Cele/Ggal/Mmus/Xlae) so there is no outgroup-pruning alternative. Likely an LLM-question-generation slip (mean described as median); masked in MCQ mode because 0.54 is not an option (distractors 0.31/0.65/0.82) so nearest choice is still 0.57, but wrong in the open-answer regime that grades predicted-vs-ideal.",
+      "evidence_file": "scratch_results/bix4q2_dvmc_proof.csv",
+      "verified": "2026-07-10"
+    }
+  }
+}
